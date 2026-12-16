@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jerry Jiang</title>
+<meta name="claude:search" content="A personal portfolio you explore as a small 3D game. Walk, jump and dash around a black and white, pen-drawn island seen from above, and visit buildings for about, projects, work, skills, school and contact. Each job can be equipped to change the dash: a rocket nozzle, an open fan or a hypersonic glider.">
+<meta name="description" content="Jerry Jiang, aerospace engineering at Boston University. A portfolio you can walk around in.">
+<link rel="preload" href="fonts/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="A hand-drawn island to walk around. Every place can also be opened from the list of buttons."></canvas>
+<nav id="places" aria-label="Places"></nav>
+<button id="night" type="button">Invert</button>
+<p id="caption" role="status"></p>
+<button id="prompt" type="button"><kbd>E</kbd><span>Open</span> <b></b></button>
+<button id="gear" type="button" aria-label="Swap gear" hidden><kbd>Q</kbd><span></span></button>
+<div id="help">
+  <p class="keys"><kbd>W A S D</kbd> walk <kbd>Space</kbd> jump <kbd>Shift</kbd> dash <span class="drag">Drag to look around</span></p>
+  <p class="thumbs">Drag to walk</p>
+</div>
+<div id="pads"><button id="dash" type="button">Dash</button><button id="jump" type="button">Jump</button></div>
+<div id="stick" hidden><i></i></div>
+<section id="panel" aria-label="Page" inert><button id="close" type="button">Close</button><div id="page"></div></section>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
