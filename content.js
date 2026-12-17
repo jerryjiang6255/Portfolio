@@ -1,13 +1,22 @@
 // ─────────────────────────────────────────────────────────────
 //  This is the only file you need to edit to change the words.
-//  Everything in the world (signs, easels, tower floors, skill
+//  Everything in the world (signs, easels, plinths, skill
 //  blocks) is built from what is written here.
 // ─────────────────────────────────────────────────────────────
 
 export default {
+  name: "Jerry Jiang",                            // the browser tab
   // Written on the ground where you land.
-  name: "Jerry Jiang",
+  welcome: "Welcome to Jerry's World",
   tagline: "aerospace engineering at Boston University",
+
+  // Every place is a tab in the notebook, with a smaller tab for each entry. Any entry can have these:
+  //   photos: ["photos/a.jpg", { src: "photos/b.jpg", caption: "Sunset" }]
+  //   pages: [{ title: "Japan", body: ["A line or two."] }, { title: "Peru" }]
+  // Videos go in `photos` too (.mp4, .mov or .webm). `pages` follow the entry, which gets a button for each.
+  // A page only needs a `title`. It can also have `meta` (a small line under it), `body`, `points`, `photos`,
+  // `note`, `demo` and `code`. `tab` is a shorter name for the tab, if you want one.
+  // The easy way to add pictures is the "Add pictures or videos" button: run python3 serve.py and open the page.
 
   about: {
     sign: "About",
@@ -17,13 +26,18 @@ export default {
       "Most of my work is about how air and exhaust move: rocket nozzles at Laminr, open fan noise at GE Aerospace, and rotor aerodynamics in a NASA-funded research lab. Outside of work I write my own flow solvers and help build rockets with the BU Rocket Propulsion Group.",
       "I'm also part of Theta Tau and SASE.",
     ],
+    interests: [                                  // TODO: a few words on each, then remove the note
+      { name: "Rock climbing", body: ["I climb, and I set routes with FitRec Climbing."] },
+      { name: "Photography", body: [], note: "More to come." },
+      { name: "Traveling", body: [], note: "More to come." },      // a page per country goes in `pages`
+      { name: "Cooking", body: [], note: "More to come." },
+    ],
   },
 
   // One easel per project, up to 6.
-  // sketch: what is drawn on the easel: "airfoil", "rocket", "browser", "phone", "chart", "game", "robot" or "mountain"
+  // sketch: what is drawn on the easel: "airfoil", "rocket", "nozzle", "browser", "phone", "chart", "game", "robot" or "mountain"
   projects: {
     sign: "Projects",
-    title: "Projects",
     items: [
       {
         name: "Browser CFD solver", year: "Jul 2026 to now", sketch: "airfoil",
@@ -45,15 +59,23 @@ export default {
         ],
         tags: ["MATLAB", "FEA", "Structures"], demo: "", code: "",
       },
+      {
+        name: "Hybrid intro project", year: "Jan to Jun 2024", sketch: "nozzle",
+        summary: "A rocket engine nozzle, taken from concept review to hot fire.",
+        points: [
+          "Led a team of 4 to hot fire the nozzle. Its 80% bell gives a calculated specific impulse of 274.41 s at optimal altitude and 34.98 N of thrust.",
+          "Designed the nozzle in SolidWorks, with CAD and FEA to the NASA-STD-5005D safety standard and a yield strength of 5.192e+03 psi to withstand the internal pressure of hot fire testing.",
+          "Used engineering feedback from CoDR and PDR to refine the nozzle, so the CDR presented a finished design ready for fabrication and testing.",
+        ],
+        tags: ["SolidWorks", "FEA", "Propulsion"], demo: "", code: "",
+      },
     ],
   },
 
-  // One tower floor per job, up to 5. Newest first: it ends up at the top.
-  // gear: what the job lets you equip: "nozzle", "fan" or "hypersonic" (see src/gear.js)
+  // One plinth in front of the tower per job, up to 5. Newest first: it ends up on the right.
+  // gear: what the job lets you equip: "nozzle", "fan" or "hypersonic" (see src/gear.js). It also picks what stands on the plinth
   experience: {
-    sign: "Work",
-    title: "Work experience",
-    intro: "Equip a job to change how you dash.",
+    sign: "Internships",
     items: [
       {
         company: "Specter Aerospace", role: "", dates: "", gear: "hypersonic",
@@ -82,28 +104,62 @@ export default {
 
   education: {
     sign: "School",
-    title: "School and research",
+    building: "BU Center for Computing & Data Sciences",   // shown if you climb to the roof
     items: [
       {
         company: "Boston University", role: "B.S. Mechanical Engineering, Aerospace concentration", dates: "graduating Jan 2028",
-        points: ["Minor in Mathematics. GPA 3.6.", "Aerodynamics, Compressible Flow, Heat Transfer, Aircraft Design, Numerical Analysis."],
+        points: ["Minor in Mathematics. GPA 3.6."],
+        // Each course is a constellation behind the school, and opens when clicked. There is room for 5.
+        // `stars` picks its shape: airfoil, nozzle, plane, flame or shock (see src/sky.js).
+        courses: [
+          { name: "Aerodynamics", stars: "airfoil", about: "How moving air creates lift and drag on wings and bodies." },
+          { name: "Compressible Flow", stars: "nozzle", about: "Gas moving fast enough for its density to change, as it does in nozzles and jet engines." },
+          { name: "Aircraft Design", stars: "plane", about: "Turning a mission into an aircraft: sizing, weight, performance and stability." },
+          { name: "Heat Transfer", stars: "flame", about: "How heat moves through solids, fluids and empty space." },
+          { name: "Shock Theory", stars: "shock", about: "The sudden jumps in pressure, temperature and density that form when flow goes supersonic." },
+        ],
       },
+    ],
+  },
+
+  // Everything here opens from the wind tunnel.
+  research: {
+    sign: "Research",
+    ride: {                                       // the one you can fly, off the edge beside it
+      name: "eVTOL", from: "NASA ULI research",
+    },
+    items: [
       {
-        company: "NASA ULI, BU Unsteady Fluid Mechanics and Acoustics Lab", role: "Research Assistant", dates: "May 2025 to now",
+        tab: "NASA ULI", company: "NASA ULI, BU Unsteady Fluid Mechanics and Acoustics Lab", role: "Research Assistant", dates: "May 2025 to now",
         points: [
           "Ran over 100 rotor simulations in CHARM for urban air mobility vehicles.",
           "Validated airfoil data in XFOIL, cutting discrepancies with CFD by 30%.",
           "Worked with 6 institutional research teams, and became the first undergraduate co-author on the resulting peer-reviewed publication.",
         ],
       },
+      {
+        company: "Atomic Membranes Lab", role: "", dates: "",
+        points: [],                               // TODO: add your role, dates and what you did
+        note: "Details coming soon.",
+      },
     ],
   },
 
-  // Each skill is a block you can climb. 4, 9 or 16 skills stack into a full pyramid.
+  leadership: {
+    sign: "Leadership",
+    items: [                                      // TODO: add dates and points, then remove each note
+      { company: "SASE", role: "Community Service Chair", dates: "", points: [], note: "More to come." },
+      { company: "Theta Tau", role: "Professional Development and JEDI", dates: "", points: [], note: "More to come." },
+      { company: "FitRec Climbing", role: "Routesetting", dates: "", points: [], note: "More to come." },
+    ],
+  },
+
+  // Each skill is a block you can push and climb. The pile is a triangle when it has 4, 9 or 16;
+  // the loose ones lie around it (there is room for 9).
   skills: {
     sign: "Skills",
-    title: "Skills",
-    items: ["Fluent", "ANSYS Mesh", "ANSYS Mech", "Actran", "Pointwise", "MATLAB", "OpenVSP", "JavaScript", "SolidWorks", "3D printing", "Milling", "Lathe", "Laser cutting", "GD&T", "Soldering", "Circuits"],
+    pile: { title: "Aerospace and CFD", items: ["Fluent", "ANSYS Mesh", "ANSYS Mech", "Pointwise", "Actran", "XFOIL", "OpenVSP", "CHARM", "MATLAB"] },
+    loose: { title: "Software and hardware", items: ["SolidWorks", "JavaScript", "3D printing", "Milling", "Lathe", "Soldering", "Circuits", "Laser cutting", "GD&T"] },
   },
 
   contact: {

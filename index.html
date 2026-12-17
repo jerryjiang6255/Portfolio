@@ -4,26 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jerry Jiang</title>
-<meta name="claude:search" content="A personal portfolio you explore as a small 3D game. Walk, jump and dash around a black and white, pen-drawn island seen from above, and visit buildings for about, projects, work, skills, school and contact. Each job can be equipped to change the dash: a rocket nozzle, an open fan or a hypersonic glider.">
+<meta name="claude:search" content="A personal portfolio you explore as a small 3D game. Walk, jump and dash around a black and white, pen-sketched island seen from above, and visit buildings for about, projects, internships, research, leadership, skills, school and contact. Each job can be equipped to change how you move: a rocket nozzle, an open fan or a hypersonic glider.">
 <meta name="description" content="Jerry Jiang, aerospace engineering at Boston University. A portfolio you can walk around in.">
+<link rel="icon" href="data:,">
 <link rel="preload" href="fonts/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
-<canvas id="world" tabindex="0" aria-label="A hand-drawn island to walk around. Every place can also be opened from the list of buttons."></canvas>
-<nav id="places" aria-label="Places"></nav>
-<button id="night" type="button">Invert</button>
+<canvas id="world" tabindex="0" aria-label="A hand-sketched island to walk around. Everything in it can also be read in the notebook, from the button that follows."></canvas>
+<button id="contents" class="icon" type="button" aria-label="Open the notebook" title="Open the notebook"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 3 6V25Q10 23 16 27Q22 23 29 25V6Q22 4 16 8ZM16 8V27M6.5 11Q10 10.5 13 12M6.5 15.5Q10 15 13 16.5M19 12Q22 10.5 25.5 11M19 16.5Q22 15 25.5 15.5"/></svg></button>
+<button id="night" class="icon" type="button" aria-label="Switch to white on black" title="Invert"><svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M20 4.5A12 12 0 1 0 27.5 20A10 10 0 0 1 20 4.5Z"/></svg><svg class="sun" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10a6 6 0 1 0 .1 0ZM16 2.5V6M16 26V29.5M2.5 16H6M26 16H29.5M6.5 6.5L9 9M23 23L25.5 25.5M6.5 25.5L9 23M23 9L25.5 6.5"/></svg></button>
 <p id="caption" role="status"></p>
 <button id="prompt" type="button"><kbd>E</kbd><span>Open</span> <b></b></button>
-<button id="gear" type="button" aria-label="Swap gear" hidden><kbd>Q</kbd><span></span></button>
+<div id="map" hidden></div>
 <div id="help">
-  <p class="keys"><kbd>W A S D</kbd> walk <kbd>Space</kbd> jump <kbd>Shift</kbd> dash <span class="drag">Drag to look around</span></p>
-  <p class="thumbs">Drag to walk</p>
+  <p class="keys"><kbd>W A S D</kbd> walk <kbd>Space</kbd> jump <kbd>Shift</kbd> dash <kbd>Q</kbd> loadout <kbd>M</kbd> map <span class="drag">Drag to look around</span> <span class="drag">Click anything to read about it</span></p>
+  <p class="thumbs">Drag to walk, tap a place to open it</p>
 </div>
 <div id="pads"><button id="dash" type="button">Dash</button><button id="jump" type="button">Jump</button></div>
 <div id="stick" hidden><i></i></div>
-<section id="panel" aria-label="Page" inert><button id="close" type="button">Close</button><div id="page"></div></section>
+<section id="loadout" aria-label="Loadout" inert>
+  <h1>Loadout</h1><button id="done" type="button">Close</button>
+  <div id="cards"></div>
+</section>
+<section id="panel" aria-label="Notebook" inert>
+  <button id="close" type="button">Close</button>
+  <div id="tabs"></div>
+  <div id="book">
+    <div id="left"><div id="page" aria-live="polite"></div></div>
+    <div id="right">
+      <div id="frame"></div>
+      <div id="more"></div>
+      <div id="turn"><button type="button">Back <small></small></button><button type="button">Next <small></small></button></div>
+    </div>
+    <div id="under" inert hidden></div>
+    <div id="leaf" inert hidden></div>
+  </div>
+</section>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

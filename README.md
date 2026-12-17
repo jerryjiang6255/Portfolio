@@ -1,10 +1,14 @@
 # Portfolio world
 
-A personal portfolio you walk around in: a black and white, pen-drawn 3D island seen from above.
+A personal portfolio you walk around in: a black and white, pen-sketched 3D island seen from above.
 
 ## Make it yours
 
-Edit `content.js`. Every sign, easel, tower floor and skill block is built from it.
+Edit `content.js`. Every sign, easel, plinth and skill block is built from it.
+
+Each place is a tab in the notebook, with a smaller tab for each of its pages. For pages inside a page (countries you've visited, say), use `pages`, explained at the top of `content.js`.
+
+To add pictures or videos, run the site with `python3 serve.py`, open a page and press "Add pictures or videos". They are saved in `photos/`, so commit that folder to put them online. The button only appears on your own computer.
 
 ## Put it online with GitHub Pages
 
@@ -18,37 +22,48 @@ There is no build step and nothing to install.
 
 Browsers won't load the modules from a double-clicked file, so start a small server in this folder:
 
-    npx serve        # or: python3 -m http.server
+    python3 serve.py        # then open http://localhost:8000
 
 ## Controls
 
 | | Keyboard | Touch | Gamepad |
 |---|---|---|---|
 | Walk | WASD or arrows | Drag | Left stick |
-| Jump | Space (hold to go higher) | Jump | A |
-| Dash | Shift or K (also in the air) | Dash | B or right trigger |
-| Open a place | E | Tap the label | X |
-| Swap gear | Q (once something is equipped) | Tap the gear label | Y |
+| Jump | Space (hold to keep jumping) | Jump | A |
+| Dash | Shift or K (also in the air; hold it with the open fan) | Dash | B or right trigger |
+| Open a place | E, or click it | Tap it | X |
+| Fly the eVTOL (by Research) | E to get in, E or Space to jump out | Tap the label | X |
+| Turn a notebook page | Left and right arrows, or A and D | Tap a tab, Back or Next | Bumpers |
+| Loadout (choose your gear) | Q, then 1 to 4, or click | | Y, then the bumpers |
 | Look around, zoom | Drag, scroll | | |
-| Invert colours | N | Invert | |
+| Open the notebook | Click the book, top left | Tap the book | |
+| Show or hide the map | M | | |
+| Invert colours | N | Tap the moon or sun | |
 
 ## Adding gear
 
-Copy an entry in `src/gear.js`, give it a new id, and put that id in a job's `gear` in `content.js`. The page, the Equip button and the swap key pick it up from there.
+Copy an entry in `src/gear.js`, give it a new id, and put that id in a job's `gear` in `content.js`. The page, the Equip button and the loadout pick it up from there.
 
 ## Where things are
 
 - `content.js`: your words
 - `src/player.js`: movement. The `FEEL` block at the top has speed, jump, dash and gravity
-- `src/gear.js`: the equippable gear, one entry each: its shape, how its dash moves, and its trail
+- `src/gear.js`: the equippable gear, one entry each: its shape, how it dashes or jumps, and its trail
 - `src/world.js`: buildings, trees, paths and their positions
-- `src/ink.js`: the pen-and-paper look
+- `src/blocks.js`: the skill blocks you can push around
+- `src/sky.js`: the coursework constellations
+- `src/ride.js`: the eVTOL you can fly
+- `src/smoke.js`: the character's particles
+- `src/ink.js`: the pen-sketch look
+- `src/map.js`: the small map
 - `src/main.js`: camera and main loop
-- `src/ui.js`, `style.css`: the pages that open
+- `src/input.js`: keyboard, touch and gamepad
+- `src/ui.js`, `style.css`: the notebook and the loadout
+- `serve.py`: runs the site on your computer and saves pictures
 
 ## Why it stays smooth
 
-- The whole island is merged into two meshes, and there are no live shadows or post-processing.
+- All the scenery is merged into a few meshes, and there are no live shadows or post-processing.
 - Movement is simulated 120 times a second and blended between steps, so it looks the same at 60, 120 or 144 Hz.
 - If a device can't keep up, it lowers the resolution instead of dropping frames.
 
