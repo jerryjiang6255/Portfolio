@@ -12,8 +12,8 @@
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
-<canvas id="world" tabindex="0" aria-label="A hand-sketched island to walk around. Everything in it can also be read in the notebook, from the button that follows."></canvas>
-<button id="contents" class="icon" type="button" aria-label="Open the notebook" title="Open the notebook"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 3 6V25Q10 23 16 27Q22 23 29 25V6Q22 4 16 8ZM16 8V27M6.5 11Q10 10.5 13 12M6.5 15.5Q10 15 13 16.5M19 12Q22 10.5 25.5 11M19 16.5Q22 15 25.5 15.5"/></svg></button>
+<canvas id="world" tabindex="0" aria-label="A hand-sketched island to walk around. Everything in it can also be read in the file drawer, from the button that follows."></canvas>
+<button id="contents" class="icon" type="button" aria-label="Open the file drawer" title="Open the file drawer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 3 6V25Q10 23 16 27Q22 23 29 25V6Q22 4 16 8ZM16 8V27M6.5 11Q10 10.5 13 12M6.5 15.5Q10 15 13 16.5M19 12Q22 10.5 25.5 11M19 16.5Q22 15 25.5 15.5"/></svg></button>
 <button id="night" class="icon" type="button" aria-label="Switch to white on black" title="Invert"><svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M20 4.5A12 12 0 1 0 27.5 20A10 10 0 0 1 20 4.5Z"/></svg><svg class="sun" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10a6 6 0 1 0 .1 0ZM16 2.5V6M16 26V29.5M2.5 16H6M26 16H29.5M6.5 6.5L9 9M23 23L25.5 25.5M6.5 25.5L9 23M23 9L25.5 6.5"/></svg></button>
 <p id="caption" role="status"></p>
 <button id="prompt" type="button"><kbd>E</kbd><span>Open</span> <b></b></button>
@@ -28,19 +28,16 @@
   <h1>Loadout</h1><button id="done" type="button">Close</button>
   <div id="cards"></div>
 </section>
-<section id="panel" aria-label="Notebook" inert>
+<section id="panel" aria-label="File drawer" inert>
   <button id="close" type="button">Close</button>
-  <div id="tabs"></div>
+  <div id="back"></div>
+  <div id="dim"></div>
   <div id="book">
-    <div id="left"><div id="page" aria-live="polite"></div></div>
-    <div id="right">
-      <div id="frame"></div>
-      <div id="more"></div>
-      <div id="turn"><button type="button">Back <small></small></button><button type="button">Next <small></small></button></div>
-    </div>
-    <div id="under" inert hidden></div>
-    <div id="leaf" inert hidden></div>
+    <div id="label"></div>
+    <button id="top" type="button">Close</button>
+    <div id="sheets"><div id="page" aria-live="polite"></div><div id="frame"></div></div>
   </div>
+  <div id="box" aria-hidden="true"><svg viewBox="0 0 1000 150" preserveAspectRatio="none"><path d="M2 2 H998 L944 148 H56 Z"/></svg><i></i><i></i><i></i></div>
 </section>
 <script type="module" src="src/main.js"></script>
 </body>

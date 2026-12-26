@@ -50,7 +50,6 @@ async function start() {
   const owned = content.experience.items.map(j => j.gear).filter(id => GEAR[id]);
   const wear = (id, show) => { player.equip(id, show); ui.wear(player.gearId); try { localStorage.setItem("gear", player.gearId || ""); } catch { /* private window */ } };
   const ui = new UI(content, {
-    equip: id => wear(player.gearId === id ? null : id, true),
     wear: id => { if (id !== player.gearId) wear(id, false); },
     changed: open => { input.enabled = !open; input.clear(); },
   });
@@ -58,11 +57,11 @@ async function start() {
   const map = new Map(world, content);
   const input = new Input(canvas, {
     jump: () => { if (ride.on) ride.leave(); else player.buffer = FEEL.buffer; moved(); }, dash: () => { if (!ride.on) player.dashBuffer = 0.12; }, night: flip, map: () => map.toggle(), loadout: () => ui.choose(!ui.choosing),
-    open: () => ui.current ? ui.close() : act(), close: () => ui.choosing ? ui.choose(false) : ui.close(), turn: way => ui.choosing ? ui.step(way) : ui.current && ui.turn(way), pick: i => ui.pick(i),
+    open: () => ui.current ? ui.close() : act(), close: () => ui.choosing ? ui.choose(false) : ui.pinned ? ui.pin(null) : ui.raised ? ui.raise(false) : ui.close(), turn: way => ui.choosing ? ui.step(way) : ui.go(way), pick: i => ui.pick(i),
     click: (x, y) => { if (ui.choosing) return ui.choose(false); const id = aim(x, y); if (id) ui.open(id); else ui.close(); },
     moved: () => moved(),
   });
-  let hint = false; const moved = () => { if (!hint) { hint = true; setTimeout(() => document.getElementById("help").classList.add("gone"), 4500); } };
+  let hint = false; const moved = () => { if (!hint) { hint = true; setTimeout(() => document.getElementById("help")?.classList.add("gone"), 4500); } };
   document.getElementById("prompt").onclick = e => { act(); e.currentTarget.blur(); };
 
   // ── pointing at things ───────────────────────────────────
@@ -119,7 +118,7 @@ async function start() {
     map.render(player.view, player.face, cam.yaw);
     renderer.render(scene, camera);
   };
-  // Once the notebook has slid in, the world behind it holds still, so turning its pages has the whole frame to itself.
+  // Once the drawer has slid in, the world behind it holds still, so its pages have the whole frame to themselves.
   let rest = 0; addEventListener("resize", () => { rest = 0; });
   const frame = now => {
     requestAnimationFrame(frame); const ms = now - last; last = now;

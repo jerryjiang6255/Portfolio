@@ -1,8 +1,8 @@
-"""Runs the site on your own computer, and lets its notebook save pictures and videos.
+"""Runs the site on your own computer, and lets its file drawer save pictures and videos.
 
     python3 serve.py        then open http://localhost:8000
 
-With this running, every notebook page has an "Add pictures or videos" button. They are copied into
+With this running, every page in the drawer has an "Add pictures or videos" button. They are copied into
 photos/ and listed in photos/list.json. Commit that folder and they are on the real site too,
 where the button doesn't exist.
 """
