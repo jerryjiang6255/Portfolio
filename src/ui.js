@@ -22,13 +22,39 @@ const job = j => ({ from: j, tab: j.tab || j.company, title: j.role || j.company
 // opens with a short phrase of up to five words ("Fluent's quirks. ...") shows that phrase in bold. An internship
 // without sections is a page of only words (`still`).
 const point = t => { const m = /^((?:[^ .]+ ){0,4}[^ .]+\.) (.+)$/.exec(t); return el("li", {}, m ? [el("b", { textContent: m[1] }), " " + m[2]] : t); };
-// Stacked pics: pictures stacked like prints. A click (or Enter) sends the front one to the back. One alone is just a print.
+// Stacked pics: pictures stacked like prints, turned with the < and > on the front one. One alone is just a print.
 // (The scrapbook also has shuffled pics: see `shuffle`.)
 const shot = f => { const n = el("img", { src: f.src, alt: f.alt || "", draggable: false, decoding: "async" }); if (f.focus) n.style.objectPosition = f.focus; return n; };      // `focus`: the part to keep when cropped
+// Every picture has a small expand button at its corner that grows it large over the blurred page (`view`). Esc, Close or a
+// click anywhere lets it down; while it is up, keys go nowhere else.
+let viewer;
+const view = img => {
+  if (!viewer) {
+    const shut = () => { viewer.hidden = true; viewer.back?.focus({ preventScroll: true }); };
+    viewer = el("div", { id: "view", role: "dialog", ariaModal: "true", ariaLabel: "Picture", hidden: true, onclick: shut }, el("img", { alt: "" }), el("button", { type: "button", className: "shut", textContent: "Close" }));
+    addEventListener("keydown", e => { if (viewer.hidden || e.key === "Tab") return; e.stopImmediatePropagation(); if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); shut(); } }, true);
+    document.body.append(viewer);
+  }
+  const big = viewer.firstChild; big.src = img.currentSrc || img.src; big.alt = img.alt;
+  viewer.back = document.activeElement; viewer.hidden = false; viewer.lastChild.focus({ preventScroll: true });
+  if (CALM.matches) return;
+  big.style.visibility = "hidden";
+  big.decode().catch(() => {}).then(() => {      // it grows out of the picture, over the blurred page
+    big.style.visibility = ""; const from = img.getBoundingClientRect(), to = big.getBoundingClientRect(); if (!to.width) return;
+    big.animate([{ transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3, .7, .2, 1)" });
+  });
+};
+const GROW = "M4 10V4h6M4 4l6 6M20 14v6h-6M20 20l-6-6";
+const grow = img => el("button", { type: "button", className: "grow", ariaLabel: "Expand picture", title: "Expand picture", onclick: e => { e.stopPropagation(); view(img); } }, art("", "0 0 24 24", GROW));
+const framed = f => { const n = shot(f); return [n, grow(n)]; };
+// A stack's < and >, on its front picture: > sends the front print to the back, < brings the back one to the front.
+// `turn(by)` does the turning; the prints are read afresh each time (a shuffle may have swapped one in).
+const flips = turn => [["prev", "M15 4l-8 8 8 8", "Previous picture", 1], ["next", "M9 4l8 8-8 8", "Next picture", -1]].map(([k, d, say, by]) =>
+  el("button", { type: "button", className: "flip " + k, ariaLabel: say, title: say, onclick: e => { e.stopPropagation(); turn(by); } }, art("", "0 0 24 24", d)));
+const rot = (all, by) => all.forEach(n => { n.dataset.n = (+n.dataset.n + all.length + by) % all.length; });
 const stack = (all, wide) => {
-  const cls = wide ? "stack wide" : "stack", prints = all.map((f, i) => { const n = el("figure", {}, shot(f)); n.dataset.n = i; return n; });
-  const turn = () => prints.forEach(n => { n.dataset.n = (+n.dataset.n + prints.length - 1) % prints.length; });
-  return prints.length < 2 ? el("div", { className: cls }, prints) : el("div", { className: cls, tabIndex: 0, role: "button", ariaLabel: "Next picture", title: "Next picture", onclick: turn, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(); } } }, prints);
+  const cls = wide ? "stack wide" : "stack", prints = all.map((f, i) => { const n = el("figure", {}, framed(f)); n.dataset.n = i; return n; });
+  return prints.length < 2 ? el("div", { className: cls }, prints) : el("div", { className: cls + " many" }, prints, flips(by => rot(prints, by)));
 };
 // A scrapbook (SASE), after pictures from Jerry: oldest first, each event a main polaroid (its name and date written under
 // it) with any others around it, placed by hand on a six-column grid (`row`, `col`, `drop` in content.js). Its `note` is
@@ -41,7 +67,7 @@ const LOOKS = [[-3, -6], [2.5, 8], [-1.5, 2], [4, -8], [-4, 6], [1.5, -4]];     
 const media = f => f.vlog?.href ? el("a", { className: "vlog", href: f.vlog.href, target: "_blank", rel: "noopener", ariaLabel: "Watch on Instagram", title: "Watch on Instagram" },
     f.vlog.cover ? shot({ src: f.vlog.cover, alt: "" }) : el("div", { className: "blank" }, art("", "0 0 100 64", EMPTY_FILM), el("span", { textContent: "Watch on Instagram" })))      // a vlog kept elsewhere: its cover, linked
   : f.vlog !== undefined ? (f.vlog ? el("video", { src: f.vlog, controls: true, playsInline: true, preload: "metadata" }) : el("div", { className: "blank" }, art("", "0 0 100 64", EMPTY_FILM), el("span", { textContent: "Coming soon" })))
-  : f.film ? loop(f.film) : f.src ? shot(f) : el("div", { className: "blank" }, art("", "0 0 100 64", EMPTY));
+  : f.film ? loop(f.film) : f.src ? framed(f) : el("div", { className: "blank" }, art("", "0 0 100 64", EMPTY));
 const polaroid = (f, i, cls, name, date, place) => {      // the writing under it: its name, where (if `place`), then when
   const [tilt, dx] = LOOKS[i % LOOKS.length], n = el("figure", { className: `polaroid ${f.wide ? "landscape" : "portrait"} ${cls}` },
     el("div", { className: "pic" }, media(f)), name && el("figcaption", {}, el("b", { textContent: name }), place && el("span", { textContent: place }), date && el("span", { textContent: date })));
@@ -55,8 +81,8 @@ const polaroid = (f, i, cls, name, date, place) => {      // the writing under i
 const fit = n => { const wide = n.firstChild.dataset.shape === "landscape"; n.classList.toggle("landscape", wide); n.classList.toggle("portrait", !wide); };      // a polaroid takes its picture's shape
 // Shuffled pics: a polaroid from behind and the front one trade places whole (frame, picture, size and tilt), each
 // gliding from where it was (FLIP). The name and date stay on whichever is in front. Clicks are caught by the cluster,
-// so nothing has to be rewired when they swap. The arrows stay where they were: the first shuffle pins them to the
-// spot the front polaroid had and holds the row's height (until the page changes width).
+// so nothing has to be rewired when they swap. The arrows stay where they were: the first shuffle or turn freezes them
+// and holds the row's height (until the page changes width).
 const button = (n, on) => { for (const [k, v] of Object.entries({ tabindex: "0", role: "button", "aria-label": "Bring this picture to the front", title: "Bring this picture to the front" })) on ? n.setAttribute(k, v) : n.removeAttribute(k); };
 const shuffle = b => {
   b.closest(".scrapbook")?.pin(b.closest(".entry"));
@@ -72,18 +98,18 @@ const shuffle = b => {
     n.animate([{ transformOrigin: "0 0", transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` }, { transformOrigin: "0 0", transform: "none" }], { duration: 480, easing: "cubic-bezier(.3, .7, .2, 1)" });
   });
 };
-// Stacked pics in a scrapbook: whole polaroids in one pile, the first in front with the name and date. A click (or Enter)
-// sends the front one to the back, and the writing moves to the new front one. The pile keeps the size of its biggest
-// print, so nothing around it moves.
+// Stacked pics in a scrapbook: whole polaroids in one pile, the first in front with the name and date, turned with the
+// < and > on it; the writing moves to the new front one. The pile keeps the size of its biggest print, so nothing
+// around it moves.
 const pile = (prints, cls) => {
   prints.forEach((n, i) => { n.dataset.n = i; n.style.cssText = ""; });
-  const turn = () => {      // the prints are read afresh each time: a shuffle may have swapped one in
-    const all = [...p.children], said = all.find(n => n.dataset.n === "0").querySelector("figcaption");
-    all.forEach(n => { n.dataset.n = (+n.dataset.n + all.length - 1) % all.length; });
-    all.find(n => n.dataset.n === "0").append(said);
+  const turn = by => {
+    p.closest(".scrapbook")?.pin(p.closest(".entry"));
+    const all = [...p.querySelectorAll(":scope > .polaroid")], said = all.find(n => n.dataset.n === "0").querySelector("figcaption");
+    rot(all, by);
+    if (said) all.find(n => n.dataset.n === "0").append(said);
   };
-  const p = el("div", { className: `pile ${cls}`, tabIndex: 0, role: "button", ariaLabel: "Next picture", title: "Next picture", onclick: turn,
-    onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(); } } }, prints);
+  const p = el("div", { className: `pile ${cls}` }, prints, prints.length > 1 && flips(turn));
   return p;
 };
 const scrapbook = events => {
@@ -94,43 +120,50 @@ const scrapbook = events => {
     const cls = `lead ${e.size === "big" ? "large" : ""}`;
     const piled = e.stack ? e.photos || [] : e.behind && [first, ...e.behind];      // stacked pics: the whole event, or the main one and those behind it
     const main = piled ? pile(piled.map((f, k) => polaroid(f, i + k, e.size === "big" ? "large" : "", !k && e.name, !k && e.date, !k && e.place)), cls) : polaroid(first, i, cls, e.name, e.date, e.place);
-    const side = e.stack ? [] : [...others.map((f, k) => polaroid(f, i + k + 1, "extra")), ...(e.vlogs || []).map((v, k, all) => polaroid({ vlog: v, wide: !v?.href }, i + k + 3, "extra taped", all.length > 1 ? `Vlog ${k + 1}` : "Vlog"))];
+    const side = e.stack ? [] : [...others.map((f, k) => polaroid(f, i + k + 1, "extra")), ...e.more ? [pile(e.more.map((f, k) => polaroid(f, i + k + 2, "extra")), "extra")] : [], ...(e.vlogs || []).map((v, k, all) => polaroid({ vlog: v, wide: !v?.href }, i + k + 3, "extra taped", all.length > 1 ? `Vlog ${k + 1}` : "Vlog"))];
     if (e.shuffle) side.slice(0, others.length).forEach(n => { n.classList.add("shuffle"); button(n, true); });
-    const half = e.before ?? Math.floor(side.length / 2), n = el("div", { className: "entry" }, el("div", { className: "cluster", onclick: k => { const n = k.target.closest(".shuffle"); if (n) shuffle(n); },
+    const half = e.around ? 0 : e.before ?? Math.floor(side.length / 2), n = el("div", { className: "entry" }, el("div", { className: e.around ? "cluster around" : "cluster", onclick: k => { const n = k.target.closest(".shuffle"); if (n) shuffle(n); },
       onkeydown: k => { if ((k.key === "Enter" || k.key === " ") && k.target.classList.contains("shuffle")) { k.preventDefault(); shuffle(k.target); } } }, side.slice(0, half), main, side.slice(half)));
     n.style.cssText = `--row:${e.row};--col:${e.col};--drop:${e.drop || 0}px`;
     const w = e.note; if (!w) return [n];      // its note: a grid item of its own, put by hand in a gap near the pictures
     const note = el("p", { className: "note", textContent: w.text, style: `--row:${w.row};--col:${w.col};--drop:${w.drop || 0}px;--x:${w.x || 0}px;--w:${w.w || 9.5}em;--side:${w.side || "center"};--tilt:${[-1, 1.5, -2, 2.5, -1.5][i % 5]}deg` });
-    note.of = n;
+    note.of = n; note.to = w.to === "more" ? n.querySelector(".cluster > .pile.extra") : n.querySelector(".lead");      // its arrow points at the main polaroid, or at the stack beside it
     return [n, note];
   }));
-  const pins = new Map();
-  let wide = 0;
-  const box = (n, o, k) => { const r = n.getBoundingClientRect(); return { x: (r.left - o.left) * k, y: (r.top - o.top) * k, w: r.width * k, h: r.height * k }; };
-  const spot = e => { const b = book.getBoundingClientRect(); return box(e.querySelector(".lead"), e.getBoundingClientRect(), book.offsetWidth / b.width); };      // the main polaroid, from its entry
-  book.pin = e => { if (!pins.has(e)) { pins.set(e, spot(e)); e.style.minHeight = e.offsetHeight + "px"; } };      // the row keeps its height too, so nothing below moves
+  const held = new Set();
+  let wide = 0, still = false;
+  const box = (n, o, k) => { const r = n.getBoundingClientRect ? n.getBoundingClientRect() : n; return { x: (r.left - o.left) * k, y: (r.top - o.top) * k, w: r.width * k, h: r.height * k }; };
+  const spot = (e, l) => { const b = book.getBoundingClientRect(); return box(l.querySelector('[data-n="0"]') || l, e.getBoundingClientRect(), book.offsetWidth / b.width); };      // what a note points at (a pile's front print), from its entry
+  book.pin = e => { still = true; if (!held.has(e)) { held.add(e); e.style.minHeight = e.offsetHeight + "px"; } };      // the arrows stay as drawn, and the row keeps its height so nothing below moves
   const draw = () => {
     if (!book.isConnected) { removeEventListener("resize", soon); return tie.disconnect(); }
     const z = PHONE.matches ? 1 : Math.min(1, (book.parentNode.clientWidth + 92) / book.offsetWidth);      // scaled down whole on a narrower page (one column on a phone)
     book.style.transform = z < 1 ? `scale(${z})` : ""; book.style.marginBottom = z < 1 ? `${(z - 1) * book.offsetHeight}px` : "";
     const b = book.getBoundingClientRect(), k = book.offsetWidth / b.width;
     if (!b.width) return;
-    if (book.offsetWidth !== wide) { wide = book.offsetWidth; pins.forEach((_, e) => e.style.minHeight = ""); pins.clear(); }
-    // Each arrow runs from a note to its own main polaroid. Of a few starts around the note and ends around the polaroid, the
-    // shortest curve that is long enough to read as an arrow, crosses no picture or other note and points into its picture is drawn.
-    const solid = [...book.querySelectorAll(".polaroid, .note")].map(n => box(n, b, k)), f = v => v.toFixed(1), AROUND = [.15, .5, .85];
-    const rim = (r, out) => [...AROUND.flatMap(t => [[r.x + r.w * t, r.y - out, 0, 1], [r.x + r.w * t, r.y + r.h + out, 0, -1]]), ...AROUND.flatMap(t => [[r.x - out, r.y + r.h * t, 1, 0], [r.x + r.w + out, r.y + r.h * t, -1, 0]])];      // points just outside, and the way in
+    if (book.offsetWidth !== wide) { wide = book.offsetWidth; still = false; held.forEach(e => e.style.minHeight = ""); held.clear(); }
+    if (still) return;
+    // Each arrow runs from a note's words to its own main polaroid. Of a few starts beside the words and ends around the polaroid, the shortest
+    // curve that is long enough to read as an arrow, crosses no picture or other note and points into its picture is drawn.
+    const solid = [...book.querySelectorAll(".polaroid, .note")].map(n => ({ ...box(n, b, k), n })), f = v => v.toFixed(1), AROUND = [.15, .5, .85];
+    const rim = (r, out) => [...AROUND.flatMap(t => [[r.x + r.w * t, r.y - out, 0, 1, t], [r.x + r.w * t, r.y + r.h + out, 0, -1, t]]), ...AROUND.flatMap(t => [[r.x - out, r.y + r.h * t, 1, 0, t], [r.x + r.w + out, r.y + r.h * t, -1, 0, t]])];      // points just outside, the way in, and how far along
     const curve = ([x1, y1], [x2, y2], side) => { const len = Math.hypot(x2 - x1, y2 - y1), bend = side * Math.min(30, len * .25);
       return { len, x1, y1, x2, y2, cx: (x1 + x2) / 2 - (y2 - y1) / len * bend, cy: (y1 + y2) / 2 + (x2 - x1) / len * bend }; };
-    const hits = c => { let n = 0; for (let t = .1; t < 1.05; t += .1) { const u = 1 - t, x = u * u * c.x1 + 2 * u * t * c.cx + t * t * c.x2, y = u * u * c.y1 + 2 * u * t * c.cy + t * t * c.y2;
-      for (const r of solid) if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) n++; } return n; };
+    const hits = (c, own, lines) => { let n = 0; for (let t = .1; t < 1.05; t += .1) { const u = 1 - t, x = u * u * c.x1 + 2 * u * t * c.cx + t * t * c.x2, y = u * u * c.y1 + 2 * u * t * c.cy + t * t * c.y2;
+      for (const r of [...solid, ...lines]) { if (r.n === own) continue; const g = r.n && r.n.classList.contains("note") ? 24 : 0;      // keep clear of other notes, so an arrow isn't read as theirs
+        if (x > r.x - g && x < r.x + r.w + g && y > r.y - g && y < r.y + r.h + g) n += x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h ? 1 : .15; } } return n; };
     arrows.setAttribute("viewBox", `0 0 ${book.offsetWidth} ${book.offsetHeight}`);
     arrows.innerHTML = `<path d="${[...book.querySelectorAll(".note")].map(n => {
-      const e = n.of, o = e.getBoundingClientRect(), s = pins.get(e) || spot(e), to = { ...s, x: s.x + (o.left - b.left) * k, y: s.y + (o.top - b.top) * k };
+      const e = n.of, o = e.getBoundingClientRect(), s = spot(e, n.to), to = { ...s, x: s.x + (o.left - b.left) * k, y: s.y + (o.top - b.top) * k };
       let best, cost = Infinity;
-      for (const a of rim(box(n, b, k), 6)) for (const z of rim(to, 20)) for (const side of [1, -1]) {
+      const range = document.createRange(); range.selectNodeContents(n);
+      const lines = [...range.getClientRects()].map(r => box(r, b, k)).filter(r => r.w > 2), L = lines.length, top = lines[0], end = lines[L - 1];
+      const starts = [...lines.flatMap((r, i) => [[r.x - 6, r.y + r.h / 2, -1, 0, i / Math.max(1, L - 1)], [r.x + r.w + 6, r.y + r.h / 2, 1, 0, i / Math.max(1, L - 1)]]),      // beside the words themselves, not the note's box
+        ...AROUND.flatMap(t => [[top.x + top.w * t, top.y - 6, 0, -1, t], [end.x + end.w * t, end.y + end.h + 6, 0, 1, t]])], mine = new Set(n.to.querySelectorAll(".polaroid"));
+      const back = solid.filter(r => mine.has(r.n)), clear = z => { while (back.some(r => z[0] > r.x - 4 && z[0] < r.x + r.w + 4 && z[1] > r.y - 4 && z[1] < r.y + r.h + 4)) { z[0] -= z[2] * 2; z[1] -= z[3] * 2; } return z; };
+      for (const a of starts) for (const z of rim(to, 10).map(clear)) for (const side of [1, -1]) {      // aimed at the front print, ending on clear paper past the rest of its pile
         const c = curve(a, z, side), tl = Math.hypot(c.x2 - c.cx, c.y2 - c.cy), into = ((c.x2 - c.cx) * z[2] + (c.y2 - c.cy) * z[3]) / tl;      // the head should point into the picture
-        const v = hits(c) * 1000 + Math.max(0, 48 - c.len) * 20 + Math.max(0, .7 - into) * 400 + c.len * .3;
+        const v = hits(c, n, lines) * 1000 + Math.max(0, 48 - c.len) * 20 + Math.max(0, .7 - into) * 400 + c.len * .3 + Math.abs(z[4] - .5) * 60 + Math.abs(a[4] - .5) * 40;      // best into the middle of a side, not a corner
         if (v < cost) { cost = v; best = c; }
       }
       const { x2, y2, cx, cy } = best, tl = Math.hypot(x2 - cx, y2 - cy), hx = (x2 - cx) / tl, hy = (y2 - cy) / tl;
@@ -344,7 +377,7 @@ export class UI {
   // A strip of pictures and videos, `per` at a time: swipe, drag or use the arrows for the rest. Empty frames stand in
   // until there are some.
   reel(key, all, { per = PHONE.matches ? 1 : 2, spots = 0, empty = [EMPTY], cls = "" }) {
-    const look = f => FILM.test(f.src) ? el("video", { src: f.src, controls: true, playsInline: true, preload: "metadata" }) : el("img", { src: f.src, alt: f.alt || f.caption || "", draggable: false, decoding: "async" });
+    const look = f => FILM.test(f.src) ? el("video", { src: f.src, controls: true, playsInline: true, preload: "metadata" }) : framed({ src: f.src, alt: f.alt || f.caption || "" });
     const shots = all.map(f => el("figure", {}, look(f), (f.caption || (MINE && f.added)) && el("figcaption", {}, f.caption || "", MINE && f.added && el("button", { type: "button", className: "drop", textContent: "Remove", onclick: () => this.drop(key, f) }))));
     for (let i = all.length ? spots : 0; i < spots; i++) shots.push(el("figure", { className: "empty" }, art("", "0 0 100 64", empty[i % empty.length])));
     const n = Math.ceil(shots.length / per), add = this.adder(key, all.length);

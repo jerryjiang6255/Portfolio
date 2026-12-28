@@ -138,7 +138,7 @@ export default {
         },
         // Pictures among the words. at: the section they belong to. place: "left" or "right" (the words wrap around them),
         // "top" (across the page, before the words) or "end" (after the words, side by side). Several pictures make a
-        // stack of prints: a click brings the next to the front. wide: landscape, each shown whole. film: a video ("" for
+        // stack of prints, turned with its < and >. wide: landscape, each shown whole. film: a video ("" for
         // an empty frame until there is one); with loop it plays silently on repeat, like a GIF.
         figures: [
           { at: "Motivation", place: "right", caption: "My first part, printed", photos: [
@@ -386,7 +386,7 @@ export default {
 
   leadership: {
     sign: "Leadership",
-    items: [                                      // TODO: add dates and points, then remove each note
+    items: [
       {
         company: "SASE", team: "Society of Asian Scientists and Engineers", role: "Community Service Chair", dates: "2024 to 2026",
         // A scrapbook, oldest first. Each event is a main polaroid (its name, `place` and date written under it) with any
@@ -397,10 +397,13 @@ export default {
         // left (half if left out), `sides` how many empty frames to keep until there are pictures, `size: "big"` makes the
         // main one bigger, `wide` makes an empty one landscape.
         // `shuffle` makes them shuffled pics: a click on one behind swaps it with the main one. `stack` makes them stacked
-        // pics instead: one pile of polaroids, a click sends the front one to the back. `behind` stacks more pictures
+        // pics instead: one pile of polaroids, turned with its < and >. `behind` stacks more pictures
         // behind the main one; with `shuffle` the others swap with its front.
         // `note` is a sentence or two, put by hand in a gap on the same grid ({ text, row, col, drop, side: start, center
-        // or end, x: px to nudge, w: width in em, 9.5 if left out }), with an arrow to the main polaroid.
+        // or end, x: px to nudge, w: width in em, 9.5 if left out }), with an arrow to the main polaroid (`to: "more"`: to
+        // the `more` stack instead).
+        // `around` puts the others in two columns around the main one instead of in a row.
+        // `more` is a stack of more pictures at the end, after the others (turned with its < and >).
         // `vlogs` are videos with sound beside the main polaroid: a file, or { href, cover } for one that opens elsewhere
         // (Instagram).
         events: [
@@ -410,7 +413,7 @@ export default {
           },
           { name: "Eboard 2024-25", row: 1, col: "5/7", size: "big", photos: [{ src: "photos/sase-eboard-2024.jpg", alt: "The 2024-25 SASE e-board under the Chinatown gate in Boston", focus: "50% 72%" }] },
           {
-            name: "SASE National Convention", date: "10/09 to 10/12/24", note: { text: "The biggest Asian professional convention in the country came to Boston: four days of career fairs, workshops, panels and on-the-spot interviews.", row: 2, col: "1/4", drop: 295, side: "start", w: 17 }, place: "Boston", row: 2, col: "1/7", size: "big", shuffle: true,
+            name: "SASE National Convention", date: "10/09 to 10/12/24", note: { text: "The biggest Asian professional convention in the country came to Boston: four days of career fairs, workshops, panels and on-the-spot interviews.", row: 2, col: "1/4", drop: 295, side: "start", w: 17, x: 14 }, place: "Boston", row: 2, col: "1/7", size: "big", shuffle: true,
             photos: [
               { src: "photos/sase-nc24-sign.jpg", alt: "The BU chapter standing behind giant SASE letters at the convention", focus: "50% 68%" },
               { src: "photos/sase-nc24-fair.jpg", alt: "The convention's career fair floor from above, with a long line of students", wide: true },
@@ -419,7 +422,7 @@ export default {
               { src: "photos/sase-nc24-group.jpg", alt: "The chapter in suits by the convention center windows", wide: true },
             ],
           },
-          { name: "Habitat restoration", date: "10/20/24", note: { text: "A morning at Mass Audubon's Habitat, cutting back overgrowth and pulling invasive plants so local wildlife can thrive.", row: 3, col: "1/3", drop: 280, side: "start", w: 16 }, row: 3, col: "1/3", stack: true,
+          { name: "Habitat restoration", date: "10/20/24", note: { text: "A morning at Mass Audubon's Habitat, cutting back overgrowth and pulling invasive plants so local wildlife can thrive.", row: 3, col: "1/3", drop: 345, side: "start", w: 15, x: 30 }, row: 3, col: "1/3", stack: true,
             photos: [
               { src: "photos/sase-habitat-1.jpg", alt: "The volunteers with their tools and a herd of goats in front of autumn trees" },
               { src: "photos/sase-habitat-2.jpg", alt: "Two volunteers kneeling with a goat by its pen" },
@@ -427,8 +430,8 @@ export default {
               { src: "photos/sase-habitat-4.jpg", alt: "Volunteers clearing brush in a meadow", wide: true },
               { src: "photos/sase-habitat-5.jpg", alt: "The group at lunch around a long table at a pizza place", wide: true },
             ] },
-          { name: "Swabbing", date: "11/13/24", note: { text: "A Gift of Life table at BU Beach, raising awareness and registering students as potential donors for blood cancer patients.", row: 3, col: "3/5", drop: 310, side: "start", w: 16 }, row: 3, col: "3/5", drop: 30 },
-          { name: "Meal prep", date: "11/23/24", note: { text: "With CommonCare at St. Peter's Church in Cambridge, we cooked, set up the dining room and packed meals for guests and take-home dinners.", row: 3, col: "5/7", drop: 276, w: 15 }, row: 3, col: "5/7", stack: true,
+          { name: "Swabbing", date: "11/13/24", note: { text: "A Gift of Life table at BU Beach, raising awareness and registering students as potential donors for blood cancer patients.", row: 3, col: "3/5", drop: 340, side: "start", w: 16 }, row: 3, col: "3/5", drop: 30 },
+          { name: "Meal prep", date: "11/23/24", note: { text: "With CommonCare at St. Peter's Church in Cambridge, we cooked, set up the dining room and packed meals for guests and take-home dinners.", row: 3, col: "5/7", drop: 312, w: 15 }, row: 3, col: "5/7", stack: true,
             photos: [
               { src: "photos/sase-meal-1.jpg", alt: "The meal prep volunteers standing together in a hall", wide: true },
               { src: "photos/sase-meal-2.jpg", alt: "Pork belly braising in a pot on the stove" },
@@ -455,7 +458,7 @@ export default {
               { src: "photos/sase-habitat2-4.jpg", alt: "Three volunteers with a trash bag and loppers in tall grass" },
               { src: "photos/sase-habitat2-5.jpg", alt: "The group at lunch around a long table under orange lanterns", wide: true },
             ] },
-          { name: "SASE National Convention", date: "10/02 to 10/04/25", note: { text: "Nationals moved to Pittsburgh: three days of networking with top companies, career workshops and panels, and on-the-spot interviews.", row: 5, col: "1/4", drop: 275, side: "start", w: 14.5 }, place: "Pittsburgh", row: 5, col: "1/7", size: "big", shuffle: true, before: 2,
+          { name: "SASE National Convention", date: "10/02 to 10/04/25", note: { text: "Nationals moved to Pittsburgh: three days of networking with top companies, career workshops and panels, and on-the-spot interviews.", row: 5, col: "1/4", drop: 275, side: "start", w: 13.5, x: 14 }, place: "Pittsburgh", row: 5, col: "1/7", size: "big", shuffle: true, before: 2,
             photos: [
               { src: "photos/sase-nc25-main.jpg", alt: "Ten members in suits on a rooftop in Pittsburgh, towers behind them" },
               { src: "photos/sase-nc25-group.jpg", alt: "The whole group with their badges and tote bags in the convention centre", wide: true },
@@ -480,7 +483,7 @@ export default {
               { src: "photos/sase-habitat3-4.jpg", alt: "Two volunteers fixing a wooden board while others stand by with rakes" },
               { src: "photos/sase-habitat3-5.jpg", alt: "A volunteer petting a black goat among the group", wide: true },
             ] },
-          { name: "Cat Connection", date: "Weekly, year round", note: { text: "Our weekly visit to The Cat Connection shelter: feeding the cats, cleaning up after them and giving them the attention they deserve.", row: 6, col: "3/5", drop: 150, side: "end", w: 15, x: -30 }, row: 6, col: "5/7", stack: true,
+          { name: "Cat Connection", date: "Weekly, year round", note: { text: "Our weekly visit to The Cat Connection shelter: feeding the cats, cleaning up after them and giving them the attention they deserve.", row: 6, col: "3/5", drop: 175, side: "end", w: 16.5, x: -12 }, row: 6, col: "5/7", stack: true,
             photos: [
               { src: "photos/sase-cats-1.jpg", alt: "Two volunteers in gloves playing with cats on the floor" },
               { src: "photos/sase-cats-2.jpg", alt: "A black and white cat sniffing a volunteer's hand" },
@@ -488,7 +491,7 @@ export default {
               { src: "photos/sase-cats-4.jpg", alt: "Volunteers feeding a tabby cat treats", wide: true },
               { src: "photos/sase-cats-5.jpg", alt: "A cat's nose right up against the camera" },
             ] },
-          { name: "SASE National Convention", date: "10/01 to 10/03/26", note: { text: "Nationals, now called STEM Connect, came to Seattle: workshops with industry leaders, a nationwide hackathon and on-the-spot job offers.", row: 7, col: "1/4", drop: 284, side: "start", w: 15.5 }, place: "Seattle", row: 7, col: "1/7", size: "big", shuffle: true, before: 2,
+          { name: "SASE National Convention", date: "10/01 to 10/03/26", note: { text: "Nationals, now called STEM Connect, came to Seattle: workshops with industry leaders, a nationwide hackathon and on-the-spot job offers.", row: 7, col: "1/4", drop: 284, side: "start", w: 15.5, x: 14 }, place: "Seattle", row: 7, col: "1/7", size: "big", shuffle: true, before: 2,
             photos: [
               { src: "photos/sase-nc26-main.jpg", alt: "The chapter in suits on a stairway among tall plants", wide: true },
               { src: "photos/sase-nc26-group.jpg", alt: "The chapter in front of a rock fountain at Convention Place", wide: true },
@@ -502,8 +505,56 @@ export default {
             ] },
         ],
       },
-      { company: "Theta Tau", role: "Professional Development and JEDI", dates: "", points: [], note: "More to come." },
-      { company: "FitRec Climbing", role: "Routesetting", dates: "", points: [], note: "More to come." },
+      {
+        company: "Theta Tau", team: "Professional fraternity", role: "Professional Development & JEDI Chair", dates: "2025 to 2027",
+        // A scrapbook like SASE's (see there for the fields). Fewer events, so the panel, the biggest, spreads over two
+        // rows. The social pictures (winter formal, big little family) fill out the rest.
+        // TODO: dates from Jerry.
+        events: [
+          { name: "Professional development panel", note: { text: "Our professional development panel: senior engineers talking careers, internships and research, then a mixer to chat one-on-one with brothers.", row: 1, col: "1/3", drop: 335, side: "start", w: 13.5, x: 14 }, row: 1, col: "1/7", size: "big", shuffle: true, before: 2,
+            photos: [
+              { src: "photos/tt-panel-main.jpg", alt: "The whole room after the panel, cans raised, under a slide of the five panelists" },
+              { src: "photos/tt-panel-1.jpg", alt: "Two guests drinking from their cans in front of the panelists slide" },
+              { src: "photos/tt-panel-2.jpg", alt: "A guest at the podium with a can" },
+              { src: "photos/tt-panel-3.jpg", alt: "Three members in blazers holding up their cans" },
+              { src: "photos/tt-panel-4.jpg", alt: "A guest holding four cans under the panelists slide" },
+            ],
+          },
+          { name: "Meet the panelists!", note: { text: "We landed Theta Tau's first-ever Celsius sponsorship for the panel, so everyone got free Celsius.", to: "more", row: 2, col: "5/7", drop: 318, side: "end", w: 14 }, row: 2, col: "1/7", size: "big", shuffle: true, before: 2,
+            photos: [
+              { src: "photos/tt-panel-seated.jpg", alt: "The five panelists in a row, cans raised, under the slide of their names and companies", wide: true },
+              { src: "photos/tt-panel-5.jpg", alt: "Three guests with their cans by the pizza" },
+              { src: "photos/tt-panel-6.jpg", alt: "A member talking with a panelist after the panel" },
+            ],
+            more: [
+              { src: "photos/tt-panel-9.jpg", alt: "Two guests holding out their cans" },
+              { src: "photos/tt-panel-10.jpg", alt: "A member in a suit holding two cans" },
+              { src: "photos/tt-panel-11.jpg", alt: "A member holding a can and pointing to it" },
+              { src: "photos/tt-panel-12.jpg", alt: "Guests talking in a group, cans in hand" },
+              { src: "photos/tt-panel-13.jpg", alt: "Two guests with their cans beside the slide" },
+              { src: "photos/tt-panel-14.jpg", alt: "A member holding a box of cans in front of the majors slide" },
+            ],
+          },
+          { name: "50/50 raffle (with SASE)", date: "04/15/25", note: { text: "Our pledge class's community service event, which I organized with SASE: running the Boston Bruins Foundation's 50/50 raffle at TD Garden on game night, raising over $10,000 for the foundation.", row: 3, col: "1/5", drop: 505, w: 27 }, row: 3, col: "1/5", size: "big", shuffle: true, around: true,
+            photos: [
+              { src: "photos/sase-raffle-main.jpg", alt: "The volunteers in the tunnel above the ice at TD Garden, under the Bruins banners" },
+              { src: "photos/tt-raffle-1.jpg", alt: "The whole group in a row against the LEGENDS wall at TD Garden", wide: true },
+              { src: "photos/tt-raffle-2.jpg", alt: "The group making the Theta Tau sign with their hands in the concourse", wide: true },
+              { src: "photos/tt-raffle-3.jpg", alt: "Four volunteers in raffle vests with the ticket signs outside the team store" },
+              { src: "photos/sase-raffle-left.jpg", alt: "A selfie with a raffle sign and an usher", wide: true },
+              { src: "photos/tt-raffle-5.jpg", alt: "A selfie with two fans holding up long strips of raffle tickets", wide: true },
+              { src: "photos/tt-raffle-4.jpg", alt: "Six volunteers with raffle signs by the pizzeria" },
+            ],
+          },
+          { name: "Big little family", row: 3, col: "5/7", drop: 160, photos: [{ src: "photos/tt-family.jpg", alt: "Seven of the family on the floor of a classroom, glasses raised", wide: true }] },
+          { name: "Winter formal", row: 4, col: "1/7", size: "big", shuffle: true,
+            photos: [
+              { src: "photos/tt-formal-1.jpg", alt: "Six friends dressed up on the boat, plates of food in hand", wide: true },
+              { src: "photos/tt-formal-2.jpg", alt: "Six friends dressed up under string lights and a cat poster", wide: true },
+            ],
+          },
+        ],
+      },
     ],
   },
 
