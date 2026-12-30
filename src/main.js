@@ -58,7 +58,7 @@ async function start() {
   const input = new Input(canvas, {
     jump: () => { if (ride.on) ride.leave(); else player.buffer = FEEL.buffer; moved(); }, dash: () => { if (!ride.on) player.dashBuffer = 0.12; }, night: flip, map: () => map.toggle(), loadout: () => ui.choose(!ui.choosing),
     open: () => ui.current ? ui.close() : act(), close: () => ui.choosing ? ui.choose(false) : ui.pinned ? ui.pin(null) : ui.raised ? ui.raise(false) : ui.close(), turn: way => ui.choosing ? ui.step(way) : ui.go(way), pick: i => ui.pick(i),
-    click: (x, y) => { if (ui.choosing) return ui.choose(false); const id = aim(x, y); if (id) ui.open(id); else ui.close(); },
+    click: (x, y) => { if (ui.choosing) return ui.choose(false); if (ui.current) return ui.close(); const id = aim(x, y); if (id) ui.open(id); },      // with the drawer open, a click on the world only shuts it
     moved: () => moved(),
   });
   let hint = false; const moved = () => { if (!hint) { hint = true; setTimeout(() => document.getElementById("help")?.classList.add("gone"), 4500); } };

@@ -22,19 +22,19 @@ const PEN = 9, TAIL = 3;
 
 export class Sky {
   constructor(courses, ink, bob, scene) {
-    this.hot = { value: -1 }; this.time = { value: 0 }; this.bob = bob; this.words = []; this.lines = []; this.picks = [];
+    this.hot = { value: -1 }; this.time = { value: 0 }; this.bob = bob; this.words = []; this.lines = []; this.picks = []; this.ids = [];
     const pos = [], star = [], add = (p, size, group) => { pos.push(...p); star.push(size, ink.rand(), group); };
     const turn = new THREE.Matrix4().makeBasis(new THREE.Vector3(...R), new THREE.Vector3(...T), new THREE.Vector3(...N));
-    courses.slice(0, SPOTS.length).forEach((course, k) => {
+    courses.map((c, i) => [c, "course:" + i]).filter(([c]) => c.stars).slice(0, SPOTS.length).forEach(([course, id], k) => {      // only courses given `stars`; the id is the course's place in the whole list
       const [cu, cv] = SPOTS[k], [stars, joins] = SHAPES[course.stars] || SHAPES.plane, p = (u, v) => at(cu + u * SIZE, cv + v * SIZE), mine = [];
       for (const j of joins) for (let i = 0; i < j.length - 1; i++) {                       // lines stop short of the stars, as on a star chart
         const a = stars[j[i]], b = stars[j[i + 1]], c = 0.12 / Math.hypot(b[0] - a[0], b[1] - a[1]), m = t => p(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), line = [m(c), m(1 - c)];
         ink.line(...line, 0.03, 0); mine.push(line);
       }
       for (const [u, v, q = 0.9] of stars) add(p(u, v), q * 0.24, k);
-      const low = Math.min(...stars.map(q => q[1])) * SIZE - 0.72, word = lettering(course.name, 0.5, 4.6, 400);
+      const low = Math.min(...stars.map(q => q[1])) * SIZE - 0.72, word = lettering(course.short || course.name, 0.5, 4.6, 400);
       word.quaternion.setFromRotationMatrix(turn); word.position.set(...at(cu, cv + low)); word.userData = { y: word.position.y, u: cu, v: cv + low }; scene.add(word); this.words.push(word);
-      this.lines.push(mine); this.picks.push({ id: "course:" + k, at: at(cu, cv + (low + SIZE) / 2 - 0.2), R, T, N, w: 2.2, h: (SIZE - low) / 2 + 0.2 });
+      this.lines.push(mine); this.ids.push(id); this.picks.push({ id, at: at(cu, cv + (low + SIZE) / 2 - 0.2), R, T, N, w: 2.2, h: (SIZE - low) / 2 + 0.2 });
     });
     for (let i = 0; i < 190; i++) {                            // a loose band of faint stars, thickest along its middle
       const u = -4.9 + ink.rand() * 15, v = u * 0.45 + 0.5 + (ink.rand() + ink.rand() + ink.rand() - 1.5) * 5, big = ink.rand() ** 3, clear = this.words.some(w => Math.abs(u - w.userData.u) < 2.1 && Math.abs(v - w.userData.v) < 0.6);
@@ -66,7 +66,7 @@ export class Sky {
   }
   // Which constellation is being pointed at (or none).
   point(id) {
-    const k = id?.startsWith("course:") ? +id.slice(7) : -1; if (k === this.hot.value) return;
+    const k = this.ids.indexOf(id); if (k === this.hot.value) return;
     this.hot.value = k; this.since = performance.now();
   }
   update(time) {

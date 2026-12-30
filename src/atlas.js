@@ -97,7 +97,6 @@ for (let i = 0; i < 5; i++) {
 }
 const SHADE = [3, 5, 10, 13, 19];                           // which facets are hatched
 const WH = 150 * 1.45;
-const centre = f => [0, 1].map(k => (f[0][k] + f[1][k] + f[2][k]) / 3);
 // Where each clickable hold sits, in percent of the wall's width and height.
 export const HOLDS = [[30, 74], [96, 104], [128, 58], [176, 118], [190, 62], [256, 64], [330, 64], [52, 116]].map(([x, y]) => [x / 3.6, y * 1.45 / WH * 100]);
 // A small, lumpy hold: a smooth loop through a few points at uneven distances.

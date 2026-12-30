@@ -10,6 +10,7 @@ export class Input {
 
     addEventListener("keydown", e => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest?.("input, textarea")) { if (e.code === "Escape") e.target.blur(); return; }      // typing in the contact form: Esc only leaves the field
       if (e.code === "Escape") return on.close();
       const onControl = e.target.closest?.("a, button");
       if (e.code === "KeyE" || (e.code === "Enter" && !onControl)) { if (!e.repeat) on.open(); return; }

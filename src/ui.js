@@ -25,27 +25,50 @@ const point = t => { const m = /^((?:[^ .]+ ){0,4}[^ .]+\.) (.+)$/.exec(t); retu
 // Stacked pics: pictures stacked like prints, turned with the < and > on the front one. One alone is just a print.
 // (The scrapbook also has shuffled pics: see `shuffle`.)
 const shot = f => { const n = el("img", { src: f.src, alt: f.alt || "", draggable: false, decoding: "async" }); if (f.focus) n.style.objectPosition = f.focus; return n; };      // `focus`: the part to keep when cropped
-// Every picture has a small expand button at its corner that grows it large over the blurred page (`view`). Esc, Close or a
-// click anywhere lets it down; while it is up, keys go nowhere else.
+// Every picture has a small expand button at its corner that grows it large over the blurred page (`view`), and a
+// course opens the same way as a card. Esc, Close or a click anywhere lets it down; while it is up, keys go nowhere else.
 let viewer;
-const view = img => {
+const view = (from, big) => {
   if (!viewer) {
     const shut = () => { viewer.hidden = true; viewer.back?.focus({ preventScroll: true }); };
-    viewer = el("div", { id: "view", role: "dialog", ariaModal: "true", ariaLabel: "Picture", hidden: true, onclick: shut }, el("img", { alt: "" }), el("button", { type: "button", className: "shut", textContent: "Close" }));
+    viewer = el("div", { id: "view", role: "dialog", ariaModal: "true", hidden: true, onclick: shut }, el("button", { type: "button", className: "shut", textContent: "Close" }));
     addEventListener("keydown", e => { if (viewer.hidden || e.key === "Tab") return; e.stopImmediatePropagation(); if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); shut(); } }, true);
     document.body.append(viewer);
   }
-  const big = viewer.firstChild; big.src = img.currentSrc || img.src; big.alt = img.alt;
+  viewer.firstChild.classList.contains("shut") || viewer.firstChild.remove(); viewer.prepend(big);
+  viewer.ariaLabel = big.alt || big.querySelector?.("h3")?.textContent || "Picture";
   viewer.back = document.activeElement; viewer.hidden = false; viewer.lastChild.focus({ preventScroll: true });
-  if (CALM.matches) return;
+  if (CALM.matches || !from) return;
   big.style.visibility = "hidden";
-  big.decode().catch(() => {}).then(() => {      // it grows out of the picture, over the blurred page
-    big.style.visibility = ""; const from = img.getBoundingClientRect(), to = big.getBoundingClientRect(); if (!to.width) return;
-    big.animate([{ transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3, .7, .2, 1)" });
+  (big.decode ? big.decode().catch(() => {}) : Promise.resolve()).then(() => {      // it grows out of what was clicked
+    big.style.visibility = ""; const a = from.getBoundingClientRect(), b = big.getBoundingClientRect(); if (!b.width) return;
+    big.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})`, opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.3, .7, .2, 1)" });
   });
 };
+// The contact form. There is no server, so Send opens the visitor's own email app, addressed to Jerry and filled in.
+const letter = to => {
+  const field = (name, words, props) => el("label", {}, words, el(props.rows ? "textarea" : "input", { name, required: true, ...props }));
+  return el("form", { className: "letter", onsubmit: e => {
+    e.preventDefault(); const f = e.target.elements;
+    location.href = `mailto:${to}?subject=${encodeURIComponent(f.about.value)}&body=${encodeURIComponent(f.note.value + "\n\n" + f.who.value + "\n" + f.from.value)}`;
+  } }, el("p", { className: "to", textContent: "To: " + to }), field("who", "Your name", { autocomplete: "name" }), field("from", "Your email", { type: "email", autocomplete: "email" }), field("about", "Subject", {}),
+    field("note", "Message", { rows: 6 }), el("button", { type: "submit", textContent: "Send" }));
+};
+// LinkedIn and GitHub as ink marks (their usual logos), named for screen readers.
+const ICONS = {
+  linkedin: "M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z",
+  github: "M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57l-.02-2.04c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3",
+};
+const icon = l => {
+  const a = link(l.url, ""), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS(svg.namespaceURI, "path");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); path.setAttribute("d", ICONS[l.icon] || ""); svg.append(path);
+  a.ariaLabel = l.label; a.title = l.label; a.append(svg); return a;
+};
+// A course, as a card: its name and number, a description from its syllabus, then Jerry's reflection on it.
+const course = k => el("div", { className: "course dense" }, el("h3", { textContent: k.name }), text("meta", k.code),
+  label("Course description"), text("", k.about), label("Course reflection"), text(k.review ? "" : "note", k.review || "More to come."));
 const GROW = "M4 10V4h6M4 4l6 6M20 14v6h-6M20 20l-6-6";
-const grow = img => el("button", { type: "button", className: "grow", ariaLabel: "Expand picture", title: "Expand picture", onclick: e => { e.stopPropagation(); view(img); } }, art("", "0 0 24 24", GROW));
+const grow = img => el("button", { type: "button", className: "grow", ariaLabel: "Expand picture", title: "Expand picture", onclick: e => { e.stopPropagation(); view(img, el("img", { src: img.currentSrc || img.src, alt: img.alt })); } }, art("", "0 0 24 24", GROW));
 const framed = f => { const n = shot(f); return [n, grow(n)]; };
 // A stack's < and >, on its front picture: > sends the front print to the back, < brings the back one to the front.
 // `turn(by)` does the turning; the prints are read afresh each time (a shuffle may have swapped one in).
@@ -216,21 +239,22 @@ const ENTRIES = {
   research: s => s.items.map(j => intern(j)),
   // Shown in pictures more than words: SASE is a scrapbook of its events.
   leadership: s => s.items.map(j => j.events ? { ...job(j), bare: true, still: true, words: () => [scrapbook(j.events)] } : job(j)),
+  // Undergraduate and graduate, no pictures. A school's courses are listed on its page, a button each (`course:0` on).
+  // A course opens as a card over the page (`course`); a constellation opens the same card.
   education: s => {
-    const all = s.items.flatMap(i => i.courses || []), name = "Relevant coursework";
-    return [...s.items.map(j => job(j)), ...(all.length ? [{ bare: true, from: {}, tab: name, title: name,
-      pages: all.map((k, i) => ({ bare: true, id: "course:" + i, from: k, tab: k.name, title: k.name, meta: [name] })) }] : [])];
+    const facts = f => f && el("dl", { className: "facts" }, Object.entries(f).flatMap(([k, v]) => [el("dt", { textContent: k + ":" }), el("dd", { textContent: v })]));
+    const list = c => c?.length && [label("Relevant coursework"), el("ul", { className: "chips" }, c.map(k => el("li", {}, el("button", { type: "button", textContent: k.name, onclick: e => view(e.currentTarget, course(k)) }))))];
+    return s.items.map(j => ({ ...job(j), bare: true, dense: true, words: () => [facts(j.facts), ...words(j), ...(list(j.courses) || [])] }));
   },
-  contact: s => [{ bare: true, from: s, tab: s.title, title: s.title, words: () => [...words(s), el("ul", { className: "contact" }, s.links.map(l => el("li", {}, link(l.url, l.label))))] }],
+  contact: s => [{ bare: true, from: s, tab: s.title, title: s.title, words: () => [...words(s), letter(s.email), el("ul", { className: "contact" }, s.links.map(l => el("li", {}, icon(l))))] }],
 };
 const heading = (p, tag = "h2") => [el(tag, { textContent: p.title }), text("meta", (p.meta || []).filter(Boolean).join(", "))].filter(Boolean);
 const said = (p, ui) => (p.words ? p.words(ui) : words(p.from)).filter(Boolean);
 
-// All the pages of a place: each entry, followed by its own `pages`. `key` is the name its pictures are filed under.
-const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// All the pages of a place: each entry, followed by its own `pages`.
 const spread = (at, entries) => entries.flatMap(e => {
-  const top = { ...e, at, key: at + "/" + slug(e.tab) };
-  top.subs = inside(e).map(o => ({ ...o, at, key: top.key + "/" + slug(o.tab), top }));
+  const top = { ...e, at };
+  top.subs = inside(e).map(o => ({ ...o, at, top }));
   return [top, ...top.subs];
 });
 
@@ -241,9 +265,8 @@ const SPOTS = 2;                                            // empty frames on a
 const FILM = /\.(mp4|m4v|mov|webm)$/i;
 
 // ── pictures and videos ───────────────────────────────────────────────
-// They come from an entry's `photos` in content.js and from photos/list.json, which serve.py writes to when you add
-// some on your own computer. Only there can they be saved, so only there do the buttons show.
-const MINE = ["localhost", "127.0.0.1"].includes(location.hostname);
+// They come from an entry's `photos` in content.js: a path, or { src, caption }.
+const shots = l => (l || []).map(f => typeof f === "string" ? { src: f } : f);
 const art = (cls, box, d) => { const t = document.createElement("template"); t.innerHTML = `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="${cls === "torn" || cls === "shape" ? "none" : "xMidYMid"}" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
 // A file tab: a flat top with curved shoulders running down into the folder's edge, open at the bottom.
 const TAB = "M0 40C13 40 15 2 30 2H170C185 2 187 40 200 40";
@@ -257,17 +280,9 @@ const TORN = (() => {                                       // a print with a ra
 const CLIP = "M14 46L30 12Q34 4 41 8T45 20L26 60Q22 68 15 64T11 52L29 14M20 52L36 18";
 const PIN = "M12 31C9 26 3 18 3 11.5a9 9 0 0 1 18 0C21 18 15 26 12 31ZM12 8a3.5 3.5 0 1 0 .1 0Z";
 const EMPTY = "M4 4L96 3L97 60L3 61ZM6 58L32 28L48 46L64 22L94 57M74 14a6 6 0 1 0 .1 0", EMPTY_FILM = "M4 4L96 3L97 60L3 61ZM42 20L62 32L42 45Z";
-// Shrinks a picture before it is saved. Redrawing it also drops hidden details such as where it was taken.
-async function shrink(file) {
-  const img = await createImageBitmap(file), k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
-  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); img.close();
-  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("empty")), "image/jpeg", 0.86));
-}
-
 export class UI {
   constructor(content, { changed, wear }) {
-    this.changed = changed; this.current = null; this.photos = {};
+    this.changed = changed; this.current = null; this.courses = content.education.items.flatMap(i => i.courses || []); this.cv = content.resume;
     for (const k of ["panel", "page", "prompt", "caption", "book", "sheets", "back", "label", "frame", "world", "loadout", "cards"]) this["$" + k] = document.getElementById(k);
     this.pages = SECTIONS.flatMap(at => spread(at, ENTRIES[at](content[at], content)));      // every page, in order
     document.getElementById("contents").onclick = () => this.open(SECTIONS[0]);
@@ -286,7 +301,7 @@ export class UI {
     // scrolling up past its top let it down again.
     this.folders = Object.fromEntries(SECTIONS.map((at, i) => [at, el("button", { type: "button", className: "folder", style: `--i: ${i}; --col: ${i % 2}`, onclick: () => this.open(at) }, tab(this.signs[at], "big"))]));
     this.$back.replaceChildren(...Object.values(this.folders));
-    const lift = e => !this.raised && !e.target.closest("a, button, input, video, [role=button], .strip, .atlas, .wall, #label");
+    const lift = e => !this.raised && !e.target.closest("a, button, input, textarea, label, video, [role=button], .strip, .atlas, .wall, #label");
     this.$sheets.addEventListener("wheel", e => {
       if (!this.raised && e.deltaY > 0) { e.preventDefault(); this.raise(true); }
       else if (this.raised && e.deltaY < 0 && this.$sheets.scrollTop <= 0) { e.preventDefault(); this.raise(false); }
@@ -296,18 +311,18 @@ export class UI {
     this.$book.addEventListener("click", e => { if (lift(e)) this.raise(true); });
     document.getElementById("top").onclick = document.getElementById("dim").onclick = () => this.raise(false);
     PHONE.addEventListener("change", () => { if (this.current) this.pictures(); });
-    fetch("photos/list.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(all => { this.photos = all; if (this.current) this.pictures(); }).catch(() => {});
   }
   // Opens the drawer at a place, or at one thing in it. If it is open already, it goes there.
   open(id) {
     const at = home(id), was = this.current; this.current = id;
     if (!was) { this.page = null; this.choose(false); this.$panel.inert = false; this.$panel.classList.add("open"); document.body.classList.add("reading"); document.getElementById("close").focus({ preventScroll: true }); this.changed(true); }
     this.show(this.pages.find(p => p.id === id) || this.pages.find(p => p.at === at));
+    const k = /^course:(\d+)$/.exec(id); if (k && this.courses[k[1]]) view(null, course(this.courses[k[1]]));      // a constellation: its course's card, over School
   }
   // Shows a page. A new place starts low in the drawer.
   show(p) {
     const was = this.closed ? null : this.page; if (p === was) return;
-    this.pinned = null; this.closed = false; this.$panel.classList.remove("filed"); this.page = p;
+    this.pinned = null; this.closed = false; this.page = p;
     if (was?.at !== p.at) this.raise(false, true);
     this.pictures(); this.drawer(was); this.$sheets.scrollTop = 0;
   }
@@ -340,12 +355,19 @@ export class UI {
     this.raise(false, true); this.closed = true;
     const f = this.folders[this.page.at], [main, ...subs] = this.$label.children, t = f.firstChild.getBoundingClientRect(), m = main.getBoundingClientRect();
     SECTIONS.forEach(s => this.folders[s].classList.remove("front"));
-    const done = () => { if (!this.closed) return; this.$panel.classList.add("filed"); f.classList.remove("gone"); f.focus({ preventScroll: true }); };
+    const done = () => { if (!this.closed) return; f.classList.remove("gone"); f.focus({ preventScroll: true }); this.resume(); };
     if (CALM.matches) return done();
     const ease = "cubic-bezier(.3, .8, .3, 1)", go = { duration: 420, easing: ease, fill: "forwards" };
     for (const n of [...subs, this.$sheets]) n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
-    this.$book.animate([{}, { borderColor: "transparent", backgroundColor: "transparent" }], { duration: 300, fill: "forwards" });
     main.animate([{ transform: "none" }, { transform: `translateX(${t.left - m.left}px)` }], go).onfinish = done;
+  }
+  // With every folder filed, the resume lies in front of them: a page like the rest, lifted the same way, with its PDF to download.
+  resume() {
+    const r = this.cv; this.$sheets.getAnimations().forEach(a => a.cancel());
+    this.$label.replaceChildren(); this.$panel.style.setProperty("--open", SECTIONS.length); this.$sheets.className = "own"; this.$sheets.scrollTop = 0;
+    this.$page.replaceChildren(el("h2", { textContent: r.title }), el("p", { className: "get" }, el("a", { href: r.pdf, download: "Jerry Jiang resume.pdf", textContent: "Download PDF" })));
+    this.$frame.replaceChildren(el("img", { className: "resume", src: r.page, alt: "Jerry Jiang's resume", decoding: "async" }));
+    if (!CALM.matches) this.$sheets.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
   }
   slide(f, from) {
     const [main, ...subs] = this.$label.children, b = this.$book.getBoundingClientRect(), t = f.firstChild.getBoundingClientRect(), m = main.getBoundingClientRect();
@@ -357,38 +379,29 @@ export class UI {
 
   // Lays out the open page: its words, then its pictures (a strip two at a time, one on a phone), or its own side.
   pictures() {
-    const p = this.page, all = p.still ? [] : this.shots(p.key, p.from.photos), frame = this.$frame, only = !p.side && !all.length && p.bare;
+    const p = this.page, all = p.still ? [] : shots(p.from.photos), frame = this.$frame, only = !p.side && !all.length && p.bare;
     const say = said(p, this); if (p.subs?.length) say.push(el("ul", { className: "chips" }, p.subs.map(q => el("li", {}, el("button", { type: "button", textContent: q.tab, onclick: () => this.show(q) })))));      // the way to the pages under it
     this.$sheets.className = only ? "words" : p.side ? "own" : ""; this.$sheets.classList.toggle("dense", !!p.dense);
     this.$page.replaceChildren(...heading(p), ...say);
     if (p.side) frame.replaceChildren(...p.side(this), ...(p.after?.() || []));      // `after` goes under its own side
-    else if (only) frame.replaceChildren(...[!p.still && this.adder(p.key, 0)].filter(Boolean));
-    else frame.replaceChildren(art("torn", "0 0 100 100", TORN), this.reel(p.key, all, { spots: SPOTS, empty: [EMPTY, EMPTY_FILM] }), art("clip", "0 0 56 72", CLIP));
-    this.fresh = null; this.popup();
-  }
-  // Every picture and video filed under `key`: those in content.js, then those added on this computer.
-  shots(key, own) {
-    const list = (l, more) => (l || []).map(f => ({ ...more, ...(typeof f === "string" ? { src: f } : f) }));
-    return [...list(own), ...list(this.photos[key], { added: true })];
-  }
-  adder(key, count) {
-    return MINE && el("label", { className: "add" }, "Add pictures or videos", el("input", { type: "file", accept: "image/*,video/mp4,video/webm,video/quicktime", multiple: true, onchange: e => this.save(key, [...e.target.files], count) }));
+    else if (only) frame.replaceChildren();
+    else frame.replaceChildren(art("torn", "0 0 100 100", TORN), this.reel(all, { spots: SPOTS, empty: [EMPTY, EMPTY_FILM] }), art("clip", "0 0 56 72", CLIP));
+    this.popup();
   }
   // A strip of pictures and videos, `per` at a time: swipe, drag or use the arrows for the rest. Empty frames stand in
   // until there are some.
-  reel(key, all, { per = PHONE.matches ? 1 : 2, spots = 0, empty = [EMPTY], cls = "" }) {
+  reel(all, { per = PHONE.matches ? 1 : 2, spots = 0, empty = [EMPTY], cls = "" }) {
     const look = f => FILM.test(f.src) ? el("video", { src: f.src, controls: true, playsInline: true, preload: "metadata" }) : framed({ src: f.src, alt: f.alt || f.caption || "" });
-    const shots = all.map(f => el("figure", {}, look(f), (f.caption || (MINE && f.added)) && el("figcaption", {}, f.caption || "", MINE && f.added && el("button", { type: "button", className: "drop", textContent: "Remove", onclick: () => this.drop(key, f) }))));
-    for (let i = all.length ? spots : 0; i < spots; i++) shots.push(el("figure", { className: "empty" }, art("", "0 0 100 64", empty[i % empty.length])));
-    const n = Math.ceil(shots.length / per), add = this.adder(key, all.length);
-    const strip = el("div", { className: "strip", tabIndex: n > 1 ? 0 : -1 }, [...Array(n)].map((_, i) => el("div", { className: "slide" }, shots.slice(i * per, i * per + per))));
+    const frames = all.map(f => el("figure", {}, look(f), f.caption && el("figcaption", { textContent: f.caption })));
+    for (let i = all.length ? spots : 0; i < spots; i++) frames.push(el("figure", { className: "empty" }, art("", "0 0 100 64", empty[i % empty.length])));
+    const n = Math.ceil(frames.length / per);
+    const strip = el("div", { className: "strip", tabIndex: n > 1 ? 0 : -1 }, [...Array(n)].map((_, i) => el("div", { className: "slide" }, frames.slice(i * per, i * per + per))));
     const count = el("span", {}), at = () => Math.min(n - 1, Math.max(0, Math.round(strip.scrollLeft / (strip.clientWidth || 1))));
     const arrow = (by, sign, name) => { const b = el("button", { type: "button", textContent: sign, onclick: () => strip.scrollTo({ left: (at() + by + n) % n * strip.clientWidth, behavior: CALM.matches ? "auto" : "smooth" }) }); b.setAttribute("aria-label", name); return b; };
     let shown = -1; const mark = () => { if (at() === shown) return; shown = at(); count.textContent = `${shown + 1} of ${n}`; for (const v of strip.querySelectorAll("video")) v.pause(); };
     strip.onscroll = mark; if (n > 1) this.drag(strip);
-    const to = this.fresh?.key === key ? this.fresh.at : 0;      // just added: show the first new one
-    queueMicrotask(() => { strip.scrollLeft = Math.floor(to / per) * strip.clientWidth; mark(); });      // once it is on the page
-    return el("div", { className: "reel " + cls }, strip, (n > 1 || add) && el("div", { className: "bar" }, n > 1 ? [arrow(-1, "←", "Previous"), count, arrow(1, "→", "Next")] : [], el("i", {}), add));
+    queueMicrotask(mark);      // once it is on the page
+    return el("div", { className: "reel " + cls }, strip, n > 1 && el("div", { className: "bar" }, arrow(-1, "←", "Previous"), count, arrow(1, "→", "Next")));
   }
   // The rest of the About page: a world map with a pin for each place, and climbing videos under it.
   side(s) {
@@ -409,11 +422,11 @@ export class UI {
     const item = this.pinned; this.$frame.querySelector(".popup")?.remove();
     let film = false; for (const b of this.$frame.querySelectorAll(".pin, .hold")) { b.setAttribute("aria-pressed", b.pin === item); if (b.pin === item) film = b.classList.contains("hold"); }
     if (!item) return;
-    const cities = item.cities || [], one = cities[this.city] || item, key = this.page.key + "/" + slug(one.name);
+    const cities = item.cities || [], one = cities[this.city] || item;
     const row = (cities.length > 1 || cities[0]?.name !== item.name) && el("ul", { className: "chips cities" }, cities.map((c, i) => el("li", {}, el("button", { type: "button", textContent: c.name, ariaPressed: i === this.city, onclick: () => { this.city = i; this.popup(); } }))));
     const box = el("div", { className: "popup", role: "dialog" }, el("h3", { textContent: item.name }),
       el("button", { type: "button", className: "shut", textContent: "Close", onclick: () => this.pin(null) }), row,
-      this.reel(key, this.shots(key, one.photos), film ? { per: 1, spots: 1, empty: [EMPTY_FILM] } : { per: PHONE.matches ? 1 : 4, spots: 2, cls: "gallery" }));
+      this.reel(shots(one.photos), film ? { per: 1, spots: 1, empty: [EMPTY_FILM] } : { per: PHONE.matches ? 1 : 4, spots: 2, cls: "gallery" }));
     box.setAttribute("aria-label", item.name); this.$frame.append(box);
   }
   hush() { for (const v of this.$sheets.querySelectorAll("video")) v.pause(); }
@@ -427,26 +440,6 @@ export class UI {
       strip.scrollTo({ left: i * w, behavior: CALM.matches ? "auto" : "smooth" }); const snap = () => { strip.style.scrollSnapType = ""; strip.onscrollend = null; }; strip.onscrollend = snap; setTimeout(snap, 900);      // not before it arrives, or it jerks
     };
   }
-  async ask(method, query, body) {
-    const r = await fetch("photos?" + new URLSearchParams(query), { method, body });
-    if (!r.ok) throw new Error(r.status === 400 ? "That file isn't a picture or video, or is over 95 MB." : "To save these, start the site with: python3 serve.py");
-    this.photos = await r.json();
-  }
-  async save(key, files, before) {
-    const p = this.page, here = () => this.current && this.page === p; let wrong = "", saved = 0;
-    for (const f of files) {
-      let small = f; if (!FILM.test(f.name)) try { small = await shrink(f); } catch { wrong = `${f.name} couldn't be read. Try a JPEG, PNG or MP4.`; continue; }
-      try { await this.ask("POST", { page: key }, small); saved++; } catch (e) { wrong = e instanceof TypeError ? "The server has stopped. Start it with: python3 serve.py" : e.message; break; }
-    }
-    if (!here()) return;
-    if (saved) { this.fresh = { key, at: before }; this.pictures(); }
-    if (wrong) this.tell(wrong);
-  }
-  async drop(key, f) {
-    const p = this.page;
-    try { await this.ask("DELETE", { page: key, src: f.src }); if (this.current && this.page === p) this.pictures(); } catch (e) { this.tell(e.message); }
-  }
-  tell(t) { this.$frame.querySelector(".wrong")?.remove(); this.$frame.append(el("p", { className: "wrong", role: "alert", textContent: t })); }
 
   close() {
     if (!this.current) return;
@@ -474,5 +467,5 @@ export class UI {
 // No WebGL, or something failed: show the same content as an ordinary page.
 export function plain(c) {
   document.body.className = "plain";
-  document.body.replaceChildren(el("main", {}, el("h1", { textContent: c.name }), el("p", { textContent: c.tagline }), SECTIONS.map(id => el("section", {}, el("h2", { textContent: c[id].sign }), ENTRIES[id](c[id], c).map(e => el("article", {}, heading(e, "h3"), said(e), e.after?.(), inside(e).flatMap(o => [el("h4", { textContent: o.title }), ...said(o)])))))));
+  document.body.replaceChildren(el("main", {}, el("h1", { textContent: c.name }), el("p", { textContent: c.tagline }), el("p", {}, link(c.resume.pdf, "Resume (PDF)")), SECTIONS.map(id => el("section", {}, el("h2", { textContent: c[id].sign }), ENTRIES[id](c[id], c).map(e => el("article", {}, heading(e, "h3"), said(e), e.after?.(), inside(e).flatMap(o => [el("h4", { textContent: o.title }), ...said(o)])))))));
 }
